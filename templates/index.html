@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ translations.app_title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, #1b5e20, #43a047);
+            border-radius: 25px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(46, 125, 50, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: -10%;
+            width: 250px;
+            height: 250px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        .header .leaf-icon {
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+        .main-card:hover {
+            box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+        }
+        .main-card h2 {
+            color: #2e7d32;
+            font-weight: 700;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #a5d6a7;
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 12px 15px;
+            border: 2px solid #e8f5e9;
+            transition: all 0.3s;
+            background: #fafffe;
+            font-size: 0.95rem;
+        }
+        .form-control:hover, .form-select:hover {
+            border-color: #a5d6a7;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #43a047;
+            box-shadow: 0 0 0 0.25rem rgba(67, 160, 71, 0.15);
+            background: white;
+        }
+        .form-control::placeholder {
+            color: #aaa;
+            font-size: 0.85rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            border: none;
+            padding: 14px 50px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(46, 125, 50, 0.4);
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-fetch {
+            background: linear-gradient(135deg, #1565c0, #1976d2);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(21, 101, 192, 0.3);
+            white-space: nowrap;
+        }
+        .btn-fetch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(21, 101, 192, 0.4);
+            background: linear-gradient(135deg, #0d47a1, #1565c0);
+            color: white;
+        }
+        .btn-fetch:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .pin-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .pin-input-group input {
+            flex: 1;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            margin-top: 10px;
+            border: none;
+        }
+        .alert-success {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+        .alert-danger {
+            background: #fce4ec;
+            color: #c62828;
+        }
+        .alert-info {
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+        .alert-warning {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .suggestions-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            margin-top: 5px;
+        }
+        .suggestions-list .list-group-item {
+            cursor: pointer;
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            padding: 12px 15px;
+        }
+        .suggestions-list .list-group-item:hover {
+            background: #e8f5e9;
+            transform: translateX(5px);
+        }
+        .suggestions-list .list-group-item:last-child {
+            border-bottom: none;
+        }
+        
+        .village-select {
+            margin-top: 10px;
+        }
+        .village-select label {
+            font-weight: 600;
+            color: #333;
+        }
+        .village-count {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-left: 5px;
+        }
+        
+        .form-section-title {
+            color: #2e7d32;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .selected-location-info {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 2px solid #a5d6a7;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .selected-location-info.show {
+            display: block;
+        }
+        .selected-location-info h6 {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        .location-detail-item {
+            display: inline-block;
+            margin-right: 20px;
+            margin-top: 5px;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        .location-detail-item strong {
+            color: #1b5e20;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .lang-btn {
+            cursor: pointer;
+            padding: 5px 12px;
+            margin: 2px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            color: white;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        .lang-btn.active {
+            background: white;
+            color: #2e7d32;
+            border-color: white;
+        }
+        .lang-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        .lang-btn.active:hover {
+            background: white;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #1b5e20, #43a047) !important;
+            padding: 12px 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .navbar .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .navbar .nav-link:hover {
+            color: white !important;
+            transform: translateY(-1px);
+        }
+        
+        .weather-widget {
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(13, 71, 161, 0.3);
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+        .weather-widget.show {
+            display: block;
+        }
+        .weather-current {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .weather-temp {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        .weather-desc {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .weather-details {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .weather-detail {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+        .weather-icon {
+            font-size: 3rem;
+        }
+        .weather-city {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .weather-loading {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        .weather-loading i {
+            font-size: 2.5rem;
+        }
+        
+        .range-hint {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 3px;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .main-card {
+                padding: 20px;
+            }
+            .pin-input-group {
+                flex-direction: column;
+            }
+            .btn-fetch {
+                width: 100%;
+            }
+            .location-detail-item {
+                display: block;
+                margin-right: 0;
+                margin-bottom: 5px;
+            }
+            .weather-current {
+                flex-direction: column;
+                text-align: center;
+            }
+            .weather-temp {
+                font-size: 2.2rem;
+            }
+            .weather-details {
+                justify-content: center;
+            }
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a5d6a7;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #43a047;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-seedling me-2"></i>{{ translations.app_title }}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item d-flex align-items-center me-3">
+                        <span class="navbar-text me-2 text-white-50">
+                            <i class="fas fa-globe"></i> {{ translations.language }}:
+                        </span>
+                        <button class="lang-btn {% if lang == 'en' %}active{% endif %}" onclick="setLanguage('en')">English</button>
+                        <button class="lang-btn {% if lang == 'hi' %}active{% endif %}" onclick="setLanguage('hi')">हिंदी</button>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">
+                            <i class="fas fa-history me-1"></i> {{ translations.history }}
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="header">
+            <div class="leaf-icon">🌿</div>
+            <h1><i class="fas fa-leaf me-2"></i>{{ translations.app_title }}</h1>
+            <p>AI-powered recommendation system for sustainable farming</p>
+        </div>
+
+        <div class="weather-widget" id="weatherWidget">
+            <div class="weather-current">
+                <div>
+                    <div class="weather-city" id="weatherCity">--</div>
+                    <div class="weather-temp" id="weatherTemp">--°C</div>
+                    <div class="weather-desc" id="weatherDesc">--</div>
+                </div>
+                <div>
+                    <i class="fas fa-cloud-sun weather-icon" id="weatherIcon"></i>
+                </div>
+            </div>
+            <div class="weather-details">
+                <span class="weather-detail"><i class="fas fa-tint"></i> <span id="weatherHumidity">--%</span> {{ translations.humidity_weather }}</span>
+                <span class="weather-detail"><i class="fas fa-wind"></i> <span id="weatherWind">-- km/h</span> {{ translations.wind_speed }}</span>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <h2><i class="fas fa-seedling me-2"></i>{{ translations.predict_crop }}</h2>
+            <form action="/predict" method="POST" id="predictForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="form-section-title"><i class="fas fa-flask me-2"></i>{{ translations.crop_parameters }}</h5>
+                        <div class="mb-3">
+                            <label for="Nitrogen" class="form-label">{{ translations.nitrogen }}</label>
+                            <input type="number" step="any" class="form-control" id="Nitrogen" name="Nitrogen" placeholder="e.g., 0-200" required>
+                            <small class="range-hint">Range: 0 - 200</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Phosphorus" class="form-label">{{ translations.phosphorus }}</label>
+                            <input type="number" step="any" class="form-control" id="Phosphorus" name="Phosphorus" placeholder="e.g., 0-200" required>
+                            <small class="range-hint">Range: 0 - 200</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Potassium" class="form-label">{{ translations.potassium }}</label>
+                            <input type="number" step="any" class="form-control" id="Potassium" name="Potassium" placeholder="e.g., 0-200" required>
+                            <small class="range-hint">Range: 0 - 200</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Temperature" class="form-label">{{ translations.temperature }}</label>
+                            <input type="number" step="any" class="form-control" id="Temperature" name="Temperature" placeholder="e.g., 0-50" required>
+                            <small class="range-hint">Range: 0 - 50 °C</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Humidity" class="form-label">{{ translations.humidity }}</label>
+                            <input type="number" step="any" class="form-control" id="Humidity" name="Humidity" placeholder="e.g., 0-100" required>
+                            <small class="range-hint">Range: 0 - 100 %</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="pH" class="form-label">{{ translations.ph }}</label>
+                            <input type="number" step="any" class="form-control" id="pH" name="pH" placeholder="e.g., 0-14" required>
+                            <small class="range-hint">Range: 0 - 14</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Rainfall" class="form-label">{{ translations.rainfall }}</label>
+                            <input type="number" step="any" class="form-control" id="Rainfall" name="Rainfall" placeholder="e.g., 0-500" required>
+                            <small class="range-hint">Range: 0 - 500 mm</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5 class="form-section-title"><i class="fas fa-map-marker-alt me-2"></i>{{ translations.location }}</h5>
+                        
+                        <div class="mb-3">
+                            <label for="Pincode" class="form-label">{{ translations.enter_pincode }}</label>
+                            <div class="pin-input-group">
+                                <input type="text" class="form-control" id="Pincode" name="Pincode" 
+                                       placeholder="Enter 6-digit PIN code" maxlength="6"
+                                       oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                                <button type="button" class="btn-fetch" id="fetchLocationBtn" onclick="fetchLocation()">
+                                    <i class="fas fa-search"></i> {{ translations.fetch_location }}
+                                </button>
+                            </div>
+                            <div id="locationMessage"></div>
+                        </div>
+
+                        <div class="mb-3 village-select" id="villageSection" style="display:none;">
+                            <label for="Village" class="form-label">{{ translations.select_village }}</label>
+                            <select class="form-select" id="Village" name="Village" onchange="updateLocationDetails()">
+                                <option value="">-- {{ translations.select_village_hint }} --</option>
+                            </select>
+                            <small class="text-muted" id="villageCount"></small>
+                        </div>
+
+                        <div id="selectedLocationDisplay" class="selected-location-info">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>Selected Location</h6>
+                            <div id="locationDetails">
+                                <span class="location-detail-item"><strong>{{ translations.state }}:</strong> <span id="displayState">-</span></span>
+                                <span class="location-detail-item"><strong>{{ translations.district }}:</strong> <span id="displayDistrict">-</span></span>
+                                <span class="location-detail-item"><strong>{{ translations.city }}:</strong> <span id="displayCity">-</span></span>
+                                <span class="location-detail-item"><strong>{{ translations.village }}:</strong> <span id="displayVillage">-</span></span>
+                                <span class="location-detail-item"><strong>PIN:</strong> <span id="displayPincode">-</span></span>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="State" id="stateField" value="">
+                        <input type="hidden" name="District" id="districtField" value="">
+                        <input type="hidden" name="City" id="cityField" value="">
+                        <input type="hidden" name="Block" id="blockField" value="">
+                        
+                        <div class="row mt-3">
+                            <div class="col-md-6 mb-3">
+                                <label for="Season" class="form-label">{{ translations.season }}</label>
+                                <select class="form-select" id="Season" name="Season">
+                                    <option value="Kharif">Kharif (Monsoon)</option>
+                                    <option value="Rabi">Rabi (Winter)</option>
+                                    <option value="Zaid">Zaid (Summer)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="Area" class="form-label">{{ translations.area }}</label>
+                                <input type="number" step="any" class="form-control" id="Area" name="Area" placeholder="e.g., 1.0" required>
+                                <small class="range-hint">Enter area in acres</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Soil_Type" class="form-label">{{ translations.soil_type }}</label>
+                            <select class="form-select" id="Soil_Type" name="Soil_Type" required>
+                                <option value="" selected disabled>Select Soil Type</option>
+                                <option value="Black Soil">Black Soil</option>
+                                <option value="Red Soil">Red Soil</option>
+                                <option value="Alluvial Soil">Alluvial Soil</option>
+                                <option value="Laterite Soil">Laterite Soil</option>
+                                <option value="Sandy Soil">Sandy Soil</option>
+                                <option value="Clay Soil">Clay Soil</option>
+                                <option value="Loamy Soil">Loamy Soil</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg" id="predictBtn" disabled>
+                        <i class="fas fa-leaf me-2"></i>{{ translations.predict_btn }}
+                    </button>
+                    <div id="predictMessage" class="mt-2"></div>
+                </div>
+            </form>
+        </div>
+
+        <div class="text-center text-muted mt-4">
+            <p>© 2024 {{ translations.app_title }} | Powered by AI</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Language support
+        function setLanguage(lang) {
+            fetch('/set-language', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({lang: lang})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                }
+            });
+        }
+
+        let currentPincode = '';
+        let locationData = null;
+        let weatherData = null;
+        let selectedVillageName = '';
+
+        // Fetch location from PIN code
+        function fetchLocation() {
+            const pincode = document.getElementById('Pincode').value.trim();
+            const messageDiv = document.getElementById('locationMessage');
+            const villageSection = document.getElementById('villageSection');
+            const villageSelect = document.getElementById('Village');
+            const selectedDisplay = document.getElementById('selectedLocationDisplay');
+            const predictBtn = document.getElementById('predictBtn');
+            const villageCount = document.getElementById('villageCount');
+            const weatherWidget = document.getElementById('weatherWidget');
+            
+            // Reset UI
+            villageSection.style.display = 'none';
+            selectedDisplay.classList.remove('show');
+            predictBtn.disabled = true;
+            document.getElementById('predictMessage').innerHTML = '';
+            weatherWidget.classList.remove('show');
+            selectedVillageName = '';
+            
+            if (!pincode || pincode.length !== 6 || !/^\d{6}$/.test(pincode)) {
+                messageDiv.innerHTML = `<div class="alert alert-danger">${translations.enter_valid_pincode || 'Please enter a valid 6-digit PIN code'}</div>`;
+                return;
+            }
+            
+            messageDiv.innerHTML = `<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> ${translations.loading || 'Loading...'}</div>`;
+            document.getElementById('fetchLocationBtn').disabled = true;
+            
+            fetch('/lookup-pincode', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({pincode: pincode})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    locationData = data;
+                    currentPincode = pincode;
+                    
+                    if (data.villages && data.villages.length > 0) {
+                        villageSection.style.display = 'block';
+                        villageSelect.innerHTML = '<option value="">-- ' + (translations.select_village_hint || 'Select a village') + ' --</option>';
+                        data.villages.forEach(village => {
+                            const option = document.createElement('option');
+                            option.value = village;
+                            option.textContent = village;
+                            villageSelect.appendChild(option);
+                        });
+                        villageCount.textContent = `📍 ${data.villages.length} ${translations.villages_found || 'villages found'}`;
+                        messageDiv.innerHTML = `<div class="alert alert-success">✅ ${data.villages.length} ${translations.villages_found || 'villages found under this PIN code'}</div>`;
+                    } else {
+                        const defaultVillages = [
+                            `${data.city} Village`, 
+                            `${data.city} Rural`, 
+                            `${data.city} Urban`,
+                            `${data.city} East`,
+                            `${data.city} West`,
+                            `${data.city} North`,
+                            `${data.city} South`
+                        ];
+                        villageSection.style.display = 'block';
+                        villageSelect.innerHTML = '<option value="">-- ' + (translations.select_village_hint || 'Select a village') + ' --</option>';
+                        defaultVillages.forEach(village => {
+                            const option = document.createElement('option');
+                            option.value = village;
+                            option.textContent = village;
+                            villageSelect.appendChild(option);
+                        });
+                        villageCount.textContent = `📍 ${defaultVillages.length} ${translations.villages_found || 'villages found'}`;
+                        messageDiv.innerHTML = `<div class="alert alert-success">✅ Location found! Please select a village.</div>`;
+                    }
+                    
+                    // Don't fetch weather here - wait for village selection
+                    
+                } else {
+                    villageSection.style.display = 'none';
+                    selectedDisplay.classList.remove('show');
+                    predictBtn.disabled = true;
+                    
+                    if (data.suggestions && data.suggestions.length > 0) {
+                        let suggestionsHtml = `<div class="alert alert-warning">${data.error}</div>
+                            <div class="suggestions-list">
+                                <div class="list-group">`;
+                        data.suggestions.forEach(suggestion => {
+                            suggestionsHtml += `
+                                <a href="#" class="list-group-item list-group-item-action" 
+                                   onclick="selectSuggestion('${suggestion.pincode}')">
+                                    <strong>${suggestion.pincode}</strong> - ${suggestion.city}, ${suggestion.district}, ${suggestion.state}
+                                </a>
+                            `;
+                        });
+                        suggestionsHtml += `</div></div>`;
+                        messageDiv.innerHTML = suggestionsHtml;
+                    } else {
+                        messageDiv.innerHTML = `<div class="alert alert-danger">${data.error || 'PIN code not found. Please try again.'}</div>`;
+                    }
+                }
+            })
+            .catch(error => {
+                messageDiv.innerHTML = `<div class="alert alert-danger">⚠️ Error: ${error.message}</div>`;
+            })
+            .finally(() => {
+                document.getElementById('fetchLocationBtn').disabled = false;
+            });
+        }
+
+        // Fetch weather for a city with village name
+        function fetchWeather(city, village) {
+            const widget = document.getElementById('weatherWidget');
+            widget.classList.add('show');
+            widget.innerHTML = `<div class="weather-loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading weather...</p></div>`;
+            
+            const requestData = {city: city};
+            if (village) {
+                requestData.village = village;
+            }
+            
+            fetch('/get-weather', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.weather) {
+                    weatherData = data.weather;
+                    displayWeather(weatherData, village);
+                } else {
+                    widget.innerHTML = `<div class="weather-loading"><p>🌤️ Weather data not available</p></div>`;
+                }
+            })
+            .catch(error => {
+                widget.innerHTML = `<div class="weather-loading"><p>⚠️ Weather error</p></div>`;
+            });
+        }
+
+        // Display weather with village name
+        function displayWeather(weather, villageName) {
+            const widget = document.getElementById('weatherWidget');
+            const current = weather.current;
+            
+            // Use the village name if provided, otherwise use the city from weather data
+            const displayName = villageName || current.city;
+            
+            widget.innerHTML = `
+                <div class="weather-current">
+                    <div>
+                        <div class="weather-city">📍 ${displayName}, ${current.country}</div>
+                        <div class="weather-temp">${Math.round(current.temperature)}°C</div>
+                        <div class="weather-desc">${current.description.charAt(0).toUpperCase() + current.description.slice(1)}</div>
+                    </div>
+                    <div>
+                        <img src="https://openweathermap.org/img/wn/${current.icon}@4x.png" alt="Weather icon" style="width:80px;">
+                    </div>
+                </div>
+                <div class="weather-details">
+                    <span class="weather-detail"><i class="fas fa-tint"></i> ${Math.round(current.humidity)}% ${translations.humidity_weather || 'Humidity'}</span>
+                    <span class="weather-detail"><i class="fas fa-wind"></i> ${Math.round(current.wind_speed)} km/h ${translations.wind_speed || 'Wind Speed'}</span>
+                </div>
+            `;
+            widget.classList.add('show');
+        }
+
+        // Select suggestion
+        function selectSuggestion(pincode) {
+            document.getElementById('Pincode').value = pincode;
+            document.getElementById('locationMessage').innerHTML = '';
+            fetchLocation();
+        }
+
+        // Update location details when village is selected
+        function updateLocationDetails() {
+            const village = document.getElementById('Village').value;
+            const predictBtn = document.getElementById('predictBtn');
+            const selectedDisplay = document.getElementById('selectedLocationDisplay');
+            
+            if (village && locationData) {
+                // Store the selected village name
+                selectedVillageName = village;
+                
+                // Set hidden fields
+                document.getElementById('stateField').value = locationData.state || '';
+                document.getElementById('districtField').value = locationData.district || '';
+                document.getElementById('cityField').value = locationData.city || '';
+                document.getElementById('blockField').value = locationData.block || '';
+                
+                // Show selected location
+                document.getElementById('displayState').textContent = locationData.state || '-';
+                document.getElementById('displayDistrict').textContent = locationData.district || '-';
+                document.getElementById('displayCity').textContent = locationData.city || '-';
+                document.getElementById('displayVillage').textContent = village || '-';
+                document.getElementById('displayPincode').textContent = currentPincode || '-';
+                
+                selectedDisplay.classList.add('show');
+                document.getElementById('predictMessage').innerHTML = '';
+                predictBtn.disabled = false;
+                
+                // Fetch weather for the selected village
+                if (locationData.city) {
+                    fetchWeather(locationData.city, village);
+                }
+                
+                selectedDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                selectedDisplay.classList.remove('show');
+                predictBtn.disabled = true;
+                document.getElementById('predictMessage').innerHTML = `<span class="text-warning">${translations.please_select_village || 'Please select a village to continue'}</span>`;
+            }
+        }
+
+        // Handle Enter key on PIN code input
+        document.getElementById('Pincode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fetchLocation();
+            }
+        });
+
+        // Auto-fetch on PIN code blur
+        document.getElementById('Pincode').addEventListener('blur', function() {
+            if (this.value.length === 6 && /^\d{6}$/.test(this.value)) {
+                fetchLocation();
+            }
+        });
+
+        // Form validation before submit
+        document.getElementById('predictForm').addEventListener('submit', function(e) {
+            const village = document.getElementById('Village').value;
+            const predictBtn = document.getElementById('predictBtn');
+            
+            const inputs = this.querySelectorAll('input[required], select[required]');
+            let allFilled = true;
+            inputs.forEach(input => {
+                if (!input.value || input.value === '') {
+                    allFilled = false;
+                }
+            });
+            
+            if (!allFilled) {
+                e.preventDefault();
+                document.getElementById('predictMessage').innerHTML = `<span class="text-danger">Please fill all required fields</span>`;
+                return false;
+            }
+            
+            if (!village) {
+                e.preventDefault();
+                document.getElementById('predictMessage').innerHTML = `<span class="text-danger">${translations.please_select_village || 'Please select a village before predicting.'}</span>`;
+                return false;
+            }
+            
+            predictBtn.disabled = true;
+            predictBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Predicting...';
+            return true;
+        });
+
+        const translations = {
+            enter_valid_pincode: "{{ translations.enter_valid_pincode }}",
+            loading: "{{ translations.loading }}",
+            villages_found: "{{ translations.villages_found }}",
+            select_village_hint: "{{ translations.select_village_hint }}",
+            please_select_village: "{{ translations.please_select_village }}",
+            humidity_weather: "{{ translations.humidity_weather }}",
+            wind_speed: "{{ translations.wind_speed }}"
+        };
+
+        console.log('🌾 Crop Prediction System loaded successfully!');
+        console.log('📍 Enter a PIN code to find villages and predict crop yields.');
+        console.log('🌤️ Weather will automatically display for the selected location.');
+    </script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ translations.history }} - {{ translations.app_title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .history-header {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(46, 125, 50, 0.3);
+        }
+        .history-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .history-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .history-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .history-card h3 {
+            color: #2e7d32;
+            font-weight: 600;
+            border-bottom: 3px solid #a5d6a7;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: #2e7d32;
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 12px 15px;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+        .table tbody tr {
+            transition: background 0.3s;
+        }
+        .table tbody tr:hover {
+            background: #f1f8e9;
+        }
+        .table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .table tbody tr:nth-child(even):hover {
+            background: #f1f8e9;
+        }
+        .badge-crop {
+            background: #2e7d32;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-confidence {
+            background: #1565c0;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-yield {
+            background: #ff6f00;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .btn-delete {
+            background: #dc3545;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+            transform: scale(1.05);
+            color: white;
+        }
+        .btn-clear {
+            background: #dc3545;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-clear:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            color: white;
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: #a5d6a7;
+            margin-bottom: 20px;
+        }
+        .empty-state h4 {
+            color: #2e7d32;
+        }
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px 25px;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            border-left: 4px solid #2e7d32;
+        }
+        .stat-box .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+        .stat-box .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .loading-spinner {
+            text-align: center;
+            padding: 50px;
+        }
+        .loading-spinner i {
+            font-size: 3rem;
+            color: #2e7d32;
+        }
+        .location-badge {
+            background: #e3f2fd;
+            color: #0d47a1;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin: 2px 0;
+        }
+        @media (max-width: 768px) {
+            .history-header h1 {
+                font-size: 1.8rem;
+            }
+            .stats-bar {
+                flex-direction: column;
+            }
+            .stat-box {
+                min-width: auto;
+            }
+            .table-container {
+                font-size: 0.85rem;
+            }
+            .table thead th,
+            .table tbody td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- History Header -->
+        <div class="history-header">
+            <h1><i class="fas fa-history me-2"></i>{{ translations.history }}</h1>
+            <p>{{ translations.app_title }} - All your prediction records</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-box">
+                <div class="stat-number" id="totalRecords">0</div>
+                <div class="stat-label">Total Predictions</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="totalCrops">0</div>
+                <div class="stat-label">Unique Crops</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="avgYield">0</div>
+                <div class="stat-label">Avg Yield (t/ha)</div>
+            </div>
+        </div>
+
+        <!-- History Records -->
+        <div class="history-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                <h3><i class="fas fa-list me-2"></i>Prediction Records</h3>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn-clear" onclick="clearAllHistory()">
+                        <i class="fas fa-trash me-2"></i>{{ translations.clear_all }}
+                    </button>
+                    <a href="/" class="btn-back">
+                        <i class="fas fa-home me-2"></i>{{ translations.back_home }}
+                    </a>
+                </div>
+            </div>
+
+            <div id="historyContent">
+                <div class="loading-spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p class="mt-2">Loading history...</p>
+                </div>
+                <div id="historyTable" style="display:none;">
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Crop</th>
+                                    <th>Confidence</th>
+                                    <th>Yield (t/ha)</th>
+                                    <th>Location</th>
+                                    <th>Area</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="emptyState" style="display:none;">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h4>{{ translations.no_records }}</h4>
+                        <p class="text-muted">No prediction records found. Start predicting crops to see history here.</p>
+                        <a href="/" class="btn-back mt-3">
+                            <i class="fas fa-leaf me-2"></i>Make a Prediction
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-muted mt-4">
+            <p>© 2024 {{ translations.app_title }} | Powered by AI</p>
+        </div>
+    </div>
+
+    <script>
+        // Language support for JavaScript
+        const translations = {
+            delete: "{{ translations.delete }}",
+            no_records: "{{ translations.no_records }}",
+            clear_all: "{{ translations.clear_all }}",
+            back_home: "{{ translations.back_home }}"
+        };
+
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+        });
+
+        function loadHistory() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const historyTable = document.getElementById('historyTable');
+            const emptyState = document.getElementById('emptyState');
+            const historyBody = document.getElementById('historyBody');
+
+            loadingSpinner.style.display = 'block';
+            historyTable.style.display = 'none';
+            emptyState.style.display = 'none';
+
+            fetch('/history-data', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingSpinner.style.display = 'none';
+
+                if (data.success && data.records && data.records.length > 0) {
+                    displayRecords(data.records);
+                    updateStats(data.records);
+                } else {
+                    emptyState.style.display = 'block';
+                    document.getElementById('statsBar').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                loadingSpinner.style.display = 'none';
+                emptyState.style.display = 'block';
+                document.getElementById('statsBar').style.display = 'none';
+                console.error('Error loading history:', error);
+            });
+        }
+
+        function displayRecords(records) {
+            const historyBody = document.getElementById('historyBody');
+            const historyTable = document.getElementById('historyTable');
+            
+            historyBody.innerHTML = '';
+            
+            records.forEach((record, index) => {
+                const row = document.createElement('tr');
+                
+                // Get values with fallbacks - handle None/null values
+                const crop = record.PredictedCrop || record.crop || 'N/A';
+                const confidence = record.Confidence !== undefined && record.Confidence !== null ? record.Confidence : 0;
+                const yieldValue = record.Yield_Tonnes_per_Ha !== undefined && record.Yield_Tonnes_per_Ha !== null ? record.Yield_Tonnes_per_Ha : 0;
+                const state = record.State || record.state || 'N/A';
+                const city = record.City || record.city || 'N/A';
+                const district = record.District || record.district || 'N/A';
+                const area = record.Area_Acres !== undefined && record.Area_Acres !== null ? record.Area_Acres : 0;
+                const date = record.CreatedAt || record.createdAt || '';
+                const objectId = record.objectId || '';
+
+                // Format date
+                let formattedDate = 'N/A';
+                try {
+                    if (date && date !== 'N/A' && date !== '') {
+                        const d = new Date(date);
+                        if (!isNaN(d.getTime())) {
+                            formattedDate = d.toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                        }
+                    }
+                } catch(e) {
+                    formattedDate = date || 'N/A';
+                }
+
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><small>${formattedDate}</small></td>
+                    <td><span class="badge-crop">${crop}</span></td>
+                    <td><span class="badge-confidence">${confidence}%</span></td>
+                    <td><span class="badge-yield">${yieldValue}</span></td>
+                    <td>
+                        <span class="location-badge"><i class="fas fa-map-marker-alt"></i> ${city}</span>
+                        <br><small class="text-muted">${district}, ${state}</small>
+                    </td>
+                    <td>${area} acres</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteRecord('${objectId}')" title="Delete record">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                historyBody.appendChild(row);
+            });
+            
+            historyTable.style.display = 'block';
+        }
+
+        function updateStats(records) {
+            document.getElementById('statsBar').style.display = 'flex';
+            document.getElementById('totalRecords').textContent = records.length;
+            
+            // Count unique crops
+            const crops = new Set();
+            let totalYield = 0;
+            let yieldCount = 0;
+            
+            records.forEach(record => {
+                const crop = record.PredictedCrop || record.crop;
+                if (crop) crops.add(crop);
+                
+                const yieldVal = parseFloat(record.Yield_Tonnes_per_Ha || record.yield || 0);
+                if (yieldVal > 0) {
+                    totalYield += yieldVal;
+                    yieldCount++;
+                }
+            });
+            
+            document.getElementById('totalCrops').textContent = crops.size;
+            document.getElementById('avgYield').textContent = yieldCount > 0 ? (totalYield / yieldCount).toFixed(2) : '0';
+        }
+
+        function deleteRecord(objectId) {
+            if (!objectId) {
+                alert('Cannot delete: Record ID is missing');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to delete this record?')) {
+                return;
+            }
+            
+            fetch(`/delete-record/${objectId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Record deleted successfully!', 'success');
+                    loadHistory();
+                } else {
+                    alert('Failed to delete record: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                alert('Error deleting record: ' + error.message);
+            });
+        }
+
+        function clearAllHistory() {
+            if (!confirm('⚠️ Are you sure you want to delete ALL history records? This action cannot be undone!')) {
+                return;
+            }
+            
+            if (!confirm('Final confirmation: Delete all records?')) {
+                return;
+            }
+            
+            fetch('/clear-history', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`Deleted ${data.deleted_count || 0} records successfully!`, 'success');
+                    loadHistory();
+                } else {
+                    alert('Failed to clear history: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                alert('Error clearing history: ' + error.message);
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.createElement('div');
+            toastContainer.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 9999;
+                background: ${type === 'success' ? '#2e7d32' : '#dc3545'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                animation: slideIn 0.5s ease;
+                max-width: 400px;
+            `;
+            toastContainer.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                ${message}
+            `;
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(toastContainer);
+            
+            setTimeout(() => {
+                toastContainer.style.animation = 'slideOut 0.5s ease';
+                setTimeout(() => {
+                    toastContainer.remove();
+                }, 500);
+            }, 3000);
+        }
+
+        // Refresh history every 30 seconds
+        setInterval(loadHistory, 30000);
+    </script>
+</body>
+</html>

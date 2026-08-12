@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ translations.results }} - {{ translations.app_title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, #1b5e20, #43a047);
+            border-radius: 25px;
+            padding: 35px;
+            color: white;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(46, 125, 50, 0.3);
+        }
+        .result-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .result-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            transition: all 0.3s;
+        }
+        .result-card:hover {
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+        .result-card h3 {
+            color: #2e7d32;
+            font-weight: 700;
+            border-bottom: 3px solid #a5d6a7;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .result-card h3 i {
+            color: #43a047;
+        }
+
+        .crop-highlight {
+            background: linear-gradient(135deg, #f1f8e9, #dcedc8);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 3px solid #2e7d32;
+            box-shadow: 0 4px 20px rgba(46, 125, 50, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .crop-highlight::before {
+            content: '🏆';
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+        .crop-highlight .crop-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1b5e20;
+        }
+        .crop-highlight .crop-yield {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        .crop-highlight .crop-confidence {
+            font-size: 1.2rem;
+            color: #388e3c;
+        }
+        .best-crop-badge {
+            background: #ff6f00;
+            color: white;
+            padding: 5px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .crop-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+            height: 100%;
+        }
+        .crop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .crop-card.best {
+            border-color: #2e7d32;
+            background: #e8f5e9;
+        }
+        .crop-card .crop-icon {
+            font-size: 2.5rem;
+            color: #43a047;
+        }
+        .crop-card .crop-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+        .crop-card .crop-yield {
+            font-weight: 700;
+            color: #2e7d32;
+            font-size: 1.2rem;
+        }
+        .crop-card .best-badge {
+            background: #2e7d32;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border-left: 4px solid #43a047;
+        }
+        .stat-item .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+        .stat-item .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        /* Disease Cards */
+        .disease-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #dc3545;
+            transition: all 0.3s;
+        }
+        .disease-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .disease-card .disease-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #c62828;
+        }
+        .disease-card .severity-badge {
+            padding: 3px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .disease-card .severity-high {
+            background: #dc3545;
+            color: white;
+        }
+        .disease-card .severity-medium {
+            background: #ff9800;
+            color: white;
+        }
+        .disease-card .severity-low {
+            background: #4caf50;
+            color: white;
+        }
+        .disease-card .detail-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.85rem;
+        }
+        .disease-card .detail-text {
+            color: #555;
+            font-size: 0.9rem;
+        }
+        .disease-card .prevention-box {
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            border-left: 4px solid #43a047;
+        }
+        .disease-card .treatment-box {
+            background: #fff3e0;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            border-left: 4px solid #ff9800;
+        }
+
+        /* Fertilizer Card */
+        .fertilizer-card {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid #1565c0;
+        }
+        .fertilizer-card .fertilizer-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0d47a1;
+        }
+        .fertilizer-item {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .fertilizer-item .label {
+            font-weight: 600;
+            color: #1565c0;
+        }
+        .fertilizer-item .value {
+            color: #333;
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(46, 125, 50, 0.4);
+            color: white;
+        }
+        .btn-history {
+            background: #6c757d;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+        }
+        .btn-history:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .location-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .location-info .label {
+            font-weight: 600;
+            color: #2e7d32;
+        }
+
+        .weather-forecast {
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+        }
+        .forecast-day {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .forecast-day:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .result-header h1 {
+                font-size: 1.8rem;
+            }
+            .crop-highlight .crop-name {
+                font-size: 1.8rem;
+            }
+            .disease-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Result Header -->
+        <div class="result-header">
+            <h1><i class="fas fa-chart-bar me-2"></i>{{ translations.results }}</h1>
+            <p>{{ translations.predict_crop }} - {{ city }}, {{ state }}</p>
+        </div>
+
+        <!-- Best Crop Highlight -->
+        <div class="result-card">
+            <div class="crop-highlight">
+                <div class="best-crop-badge"><i class="fas fa-trophy me-1"></i> {{ translations.best_crop }}</div>
+                <div class="crop-name">{{ best_yield_crop.crop }}</div>
+                <div class="crop-yield">{{ best_yield_crop.yield_tonnes_per_ha }} tonnes/ha</div>
+                <div class="crop-confidence"><i class="fas fa-check-circle text-success me-1"></i> Confidence: {{ best_yield_crop.confidence }}%</div>
+                <div class="mt-2">
+                    <span class="badge bg-success me-2"><i class="fas fa-weight-hanging"></i> {{ best_yield_crop.total_quintals }} quintals</span>
+                    <span class="badge bg-warning text-dark"><i class="fas fa-box"></i> {{ best_yield_crop.total_bags }} bags (100kg)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Crop Predictions -->
+        <div class="result-card">
+            <h3><i class="fas fa-list me-2"></i>{{ translations.top_predictions }}</h3>
+            <div class="row">
+                {% for crop in crop_yields %}
+                <div class="col-md-4 mb-3">
+                    <div class="crop-card {% if crop.crop == best_yield_crop.crop %}best{% endif %}">
+                        <div class="crop-icon">
+                            {% if crop.crop == 'Rice' %}
+                            <i class="fas fa-seedling"></i>
+                            {% elif crop.crop == 'Wheat' %}
+                            <i class="fas fa-wheat-awn"></i>
+                            {% elif crop.crop == 'Maize' %}
+                            <i class="fas fa-corn"></i>
+                            {% elif crop.crop == 'Cotton' %}
+                            <i class="fas fa-cloud"></i>
+                            {% elif crop.crop == 'Sugarcane' %}
+                            <i class="fas fa-cane"></i>
+                            {% else %}
+                            <i class="fas fa-leaf"></i>
+                            {% endif %}
+                        </div>
+                        <div class="crop-name">{{ crop.crop }}</div>
+                        <div class="crop-yield">{{ crop.yield_tonnes_per_ha }} t/ha</div>
+                        <div class="text-muted small">Confidence: {{ crop.confidence }}%</div>
+                        <div class="mt-1">
+                            <small class="text-muted">{{ crop.total_quintals }} quintals</small>
+                        </div>
+                        {% if crop.crop == best_yield_crop.crop %}
+                        <div class="mt-2">
+                            <span class="best-badge"><i class="fas fa-star"></i> Best Choice</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Disease Predictions -->
+        <div class="result-card">
+            <h3><i class="fas fa-biohazard me-2"></i>Disease Predictions for {{ crop }}</h3>
+            <p class="text-muted mb-3">These diseases may affect your crop. Take preventive measures for better yield.</p>
+            
+            {% if diseases %}
+                {% for disease in diseases %}
+                <div class="disease-card">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                        <div>
+                            <span class="disease-name">{{ disease.name }}</span>
+                            <span class="severity-badge severity-{{ disease.severity|lower }}">
+                                <i class="fas fa-exclamation-triangle me-1"></i>{{ disease.severity }} Risk
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <div class="detail-label"><i class="fas fa-stethoscope me-1"></i>Symptoms:</div>
+                            <div class="detail-text">{{ disease.symptoms }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="prevention-box">
+                        <div class="detail-label text-success"><i class="fas fa-shield-alt me-1"></i>Prevention:</div>
+                        <div class="detail-text">{{ disease.prevention }}</div>
+                    </div>
+                    
+                    <div class="treatment-box">
+                        <div class="detail-label text-warning"><i class="fas fa-pills me-1"></i>Treatment:</div>
+                        <div class="detail-text">{{ disease.treatment }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>No major diseases predicted for this crop. Continue with standard farming practices.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Fertilizer & Pesticides Recommendation -->
+        <div class="result-card">
+            <h3><i class="fas fa-flask me-2"></i>Fertilizer & Pesticides Recommendation</h3>
+            
+            <div class="fertilizer-card">
+                <div class="fertilizer-name"><i class="fas fa-seedling me-2"></i>{{ fertilizer.recommended }}</div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="fertilizer-item">
+                            <span class="label"><i class="fas fa-weight-hanging me-1"></i>Application Rate:</span>
+                            <span class="value">{{ fertilizer.rate }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="fertilizer-item">
+                            <span class="label"><i class="fas fa-leaf me-1"></i>Organic Alternative:</span>
+                            <span class="value">{{ fertilizer.organic }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fertilizer-item">
+                    <span class="label"><i class="fas fa-exclamation-triangle me-1"></i>Deficiency Warning:</span>
+                    <span class="value">{{ fertilizer.deficiency }}</span>
+                </div>
+            </div>
+            
+            <!-- Pesticides Recommendation -->
+            <div class="mt-3">
+                <h5 class="text-success"><i class="fas fa-bug me-2"></i>Recommended Pesticides</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="fertilizer-item">
+                            <span class="label"><i class="fas fa-skull me-1"></i>Chemical Pesticides:</span>
+                            <span class="value">
+                                {% if crop == 'Rice' %}
+                                    Tricyclazole, Isoprothiolane, Mancozeb
+                                {% elif crop == 'Wheat' %}
+                                    Propiconazole, Tebuconazole, Sulfur
+                                {% elif crop == 'Maize' %}
+                                    Tebuconazole, Propiconazole, Carbendazim
+                                {% elif crop == 'Cotton' %}
+                                    Carbendazim, Copper Oxychloride
+                                {% elif crop == 'Sugarcane' %}
+                                    Carbendazim, Trichoderma
+                                {% else %}
+                                    Broad-spectrum fungicides, Neem-based pesticides
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="fertilizer-item">
+                            <span class="label"><i class="fas fa-leaf me-1"></i>Organic/Bio Pesticides:</span>
+                            <span class="value">
+                                {% if crop == 'Rice' %}
+                                    Trichoderma, Pseudomonas, Neem oil
+                                {% elif crop == 'Wheat' %}
+                                    Trichoderma, Vermicompost tea
+                                {% elif crop == 'Maize' %}
+                                    Trichoderma, Pseudomonas, Beauveria
+                                {% elif crop == 'Cotton' %}
+                                    Neem oil, Azadirachtin
+                                {% elif crop == 'Sugarcane' %}
+                                    Trichoderma, Pseudomonas, Metarhizium
+                                {% else %}
+                                    Neem oil, Trichoderma, Pseudomonas
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Application Schedule -->
+            <div class="mt-3">
+                <h5 class="text-success"><i class="fas fa-calendar-alt me-2"></i>Application Schedule</h5>
+                <div class="fertilizer-item">
+                    <span class="label"><i class="fas fa-clock me-1"></i>Recommended Timing:</span>
+                    <span class="value">
+                        {% if crop == 'Rice' %}
+                            Basal: 2 weeks after transplanting, Top dressing: Tillering & Panicle initiation stages
+                        {% elif crop == 'Wheat' %}
+                            Basal: At sowing, Top dressing: Crown root initiation & Flag leaf stages
+                        {% elif crop == 'Maize' %}
+                            Basal: At sowing, Top dressing: V6 & V12 growth stages
+                        {% elif crop == 'Cotton' %}
+                            Basal: At sowing, Top dressing: Square formation & Boll development stages
+                        {% elif crop == 'Sugarcane' %}
+                            Basal: At planting, Top dressing: Tillering & Grand growth stages
+                        {% else %}
+                            Apply as per crop growth stage recommendations
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yield Statistics -->
+        <div class="result-card">
+            <h3><i class="fas fa-calculator me-2"></i>{{ translations.total_production }}</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">{{ yield_tonnes_per_ha }}</div>
+                    <div class="stat-label">{{ translations.yield_tonnes }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ yield_quintals_per_ha }}</div>
+                    <div class="stat-label">{{ translations.yield_quintals }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ total_quintals }}</div>
+                    <div class="stat-label">{{ translations.total_quintals }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ total_bags }}</div>
+                    <div class="stat-label">{{ translations.total_bags }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Forecast -->
+        {% if weather and weather.forecast %}
+        <div class="result-card">
+            <h3><i class="fas fa-cloud-sun me-2"></i>{{ translations.forecast }}</h3>
+            <div class="weather-forecast">
+                <div class="row">
+                    {% for day in weather.forecast[:3] %}
+                    <div class="col-md-4">
+                        <div class="forecast-day">
+                            <div class="day-name">{{ day.date }}</div>
+                            <img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="Weather icon" style="width:50px;">
+                            <div>{{ day.description | capitalize }}</div>
+                            <div>
+                                <span class="temp-high">{{ day.temp_max | round }}°C</span> /
+                                <span class="temp-low">{{ day.temp_min | round }}°C</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Location Details -->
+        <div class="result-card">
+            <h3><i class="fas fa-map-marker-alt me-2"></i>{{ translations.location }}</h3>
+            <div class="location-info">
+                <div class="row">
+                    <div class="col-md-3"><span class="label">{{ translations.state }}:</span> {{ state }}</div>
+                    <div class="col-md-3"><span class="label">{{ translations.district }}:</span> {{ district }}</div>
+                    <div class="col-md-3"><span class="label">{{ translations.city }}:</span> {{ city }}</div>
+                    <div class="col-md-3"><span class="label">{{ translations.village }}:</span> {{ village }}</div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-4"><span class="label">PIN Code:</span> {{ pincode }}</div>
+                    <div class="col-md-4"><span class="label">Season:</span> {{ season }}</div>
+                    <div class="col-md-4"><span class="label">Area:</span> {{ area_acres }} acres ({{ area_hectares }} ha)</div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-12"><span class="label">Soil Type:</span> {{ soil_type if soil_type else 'Not specified' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="text-center mt-4">
+            <a href="/" class="btn-back me-2"><i class="fas fa-home me-2"></i>{{ translations.back_home }}</a>
+            <a href="/history" class="btn-history"><i class="fas fa-history me-2"></i>{{ translations.history }}</a>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-muted mt-4">
+            <p>© 2024 {{ translations.app_title }} | Powered by AI</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
